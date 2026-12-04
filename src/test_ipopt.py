@@ -106,7 +106,7 @@ class FetProblem(cyipopt.Problem):
         nlp.add_option("mu_strategy", "monotone")
         nlp.add_option("mu_init", 3e-2)
 
-        nlp.add_option("max_iter", 50)
+        nlp.add_option("max_iter", 20)
         return nlp
 
     def objective(self, x):
@@ -147,8 +147,8 @@ def test_gd():
 
     results = []
     results.append(designer.run_inverse_design(
-        steps=30,
-        lr=1e-1,
+        steps=20,
+        lr=2e-1,
     ))
 
     plot_2d_trajs(dataset, results, ["GD method"], 1)
@@ -156,7 +156,8 @@ def test_gd():
 
 
 def main():
-    # test_gd()
+    #test_gd()
+    #stop
 
     # Test this.
     ipm_values = ComputeIpmValues()

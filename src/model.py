@@ -49,6 +49,8 @@ ADAM_BS = 32
 ADAM_LR = 2e-3
 WEIGHT_DECAY = 1e-4
 
+METRIC_NAMES = ("Rsp", "BV", "Rout", "vth")
+
 
 @torch.no_grad()
 def augment_data(x, y, noise=5e-3):
@@ -112,21 +114,32 @@ def train_epoch_lbfgs(optim):
 def val_epoch():
     """Compute per-feature MSE and MRE on val set.
     """
+    def mre_func(pred, y):
+        return torch.mean(torch.abs(pred - y) / y)
+
     train_loader = DataLoader(val_data, batch_size=len(val_data))
     model.eval()
 
     x, y = next(iter(train_loader))
     pred = model(x)
 
-    # MSE loss.
+    # Unnorm y and pred.
+    y_unnorm = dataset.unnormalize(y, (-4, -3, -2, -1))
+    pred_unnorm = dataset.unnormalize(pred, (-4, -3, -2, -1))
+
+    # Per dim loss.
+    for i in range(4):
+        name = METRIC_NAMES[i]
+        mse = F.mse_loss(pred[:, i], y[:, i])
+        writer.add_scalar(f"val/mse_{name}", mse.item(), global_step)
+        mre = mre_func(pred_unnorm[:, i], y_unnorm[:, i])
+        writer.add_scalar(f"val/mre_{name}", mre, global_step)
+
+    # Overall loss.
     loss = F.mse_loss(pred, y)
     total_mse = loss.item()
 
-    # MRE of unnormalized values.
-    y_unnorm = dataset.unnormalize(y, (-4, -3, -2, -1))
-    pred_unnorm = dataset.unnormalize(pred, (-4, -3, -2, -1))
-    mre = torch.abs(pred_unnorm - y_unnorm) / y_unnorm
-    total_mre = torch.mean(mre)
+    total_mre = mre_func(pred_unnorm, y_unnorm)
 
     writer.add_scalar("val/mse", total_mse, global_step)
     writer.add_scalar("val/mre", total_mre, global_step)
@@ -177,7 +190,7 @@ if __name__ == "__main__":
         global_step += 1
 
     """
-    for epoch in trange(30, desc="LBFGS"):
+    for epoch in trange(100, desc="LBFGS"):
         train_epoch_lbfgs(lbfgs)
         val_epoch()
         global_step += 1
