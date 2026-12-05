@@ -10,11 +10,11 @@ import torch
 from dataset import FetDataset, X_DIM
 from inverse_gd import *
 from model import FetDNNModel
-from test_design import plot_2d_trajs
+from test_design import plot_2d_trajs, write_recipes
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--data", default="../data/new_data_4.csv")
-parser.add_argument("--model", default="runs/adam_3layer/model_latest.pt")
+parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
+parser.add_argument("--model", default="runs/data5_adam/model_latest.pt")
 args = parser.parse_args()
 
 dataset = FetDataset(args.data, "cpu")
@@ -133,7 +133,7 @@ def plot_results():
     traj_y = model(traj_x)
     losses = torch.zeros([len(traj_x)])
 
-    plot_2d_trajs(dataset, [(traj_x, traj_y, losses)], "Ipopt", 1)
+    plot_2d_trajs(dataset, [(traj_x, traj_y, losses)], ["Ipopt"], 1)
 
 
 def test_gd():
@@ -156,20 +156,29 @@ def test_gd():
 
 
 def main():
-    #test_gd()
+    test_gd()
     #stop
 
     # Test this.
+    """
     ipm_values = ComputeIpmValues()
     result = ipm_values.compute(np.zeros([X_DIM]))
-    #print(result)
+    print(result)
+    """
 
     nlp = FetProblem.construct_problem(dataset)
 
     x0 = np.zeros([X_DIM], dtype=np.float32)
     x, info = nlp.solve(x0)
 
+    x = torch.tensor(x)
+    recipe = dataset.unnormalize(x.unsqueeze(0), range(X_DIM))
+    print("Logits:", x)
+    print("Recipe:", recipe)
+    write_recipes(recipe, "nodes.csv")
+
     plot_results()
+
 
 
 if __name__ == "__main__":

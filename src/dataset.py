@@ -9,10 +9,11 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, DataLoader, random_split
 
-X_DIM = 10
+X_DIM = 11
 Y_DIM = 4
 """Number of X, Y features in dataset."""
 
+"""
 # For new_data_4.csv
 LOG_FEATURE = (
     False, False,
@@ -32,7 +33,6 @@ LOG_FEATURE = (
 
     False, False, True, False,
 )
-"""
 """Whether to log each feature."""
 
 
@@ -205,10 +205,38 @@ def plot_extremity(dataset):
     plt.show()
 
 
+def plot_diff_wells(dataset):
+    """Plot BV-Rsp of devices, categorized by number of well implants.
+    """
+    one_wells = []
+    three_wells = []
+
+    for i in range(dataset.data.shape[0]):
+        well2 = dataset.raw_data[i, 3] > 1.1e10
+        well3 = dataset.raw_data[i, 4] > 1.1e10
+        point = [dataset.raw_data[i, -3], dataset.raw_data[i, -4]]
+        if well2 and well3:
+            three_wells.append(point)
+        elif not well2 and not well3:
+            one_wells.append(point)
+
+    one_wells = np.array(one_wells)
+    three_wells = np.array(three_wells)
+    plt.scatter(one_wells[:, 0], one_wells[:, 1], label="One well")
+    plt.scatter(three_wells[:, 0], three_wells[:, 1], label="Three wells")
+
+    plt.xlabel("BV")
+    plt.ylabel("Rsp")
+
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", default="../data/new_data_4.csv")
+    parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
     args = parser.parse_args()
 
     # Print dataset stats.
@@ -218,7 +246,8 @@ if __name__ == "__main__":
     print("  x:", x.shape, x.dtype, x)
     print("  y:", y.shape, y.dtype, y)
 
-    #plot_feature_dists(dataset)
+    plot_feature_dists(dataset)
     #plot_feature_sequential(dataset)
     #plot_2d(dataset, 1, -4, "tox", "Rsp")
-    plot_extremity(dataset)
+    #plot_extremity(dataset)
+    #plot_diff_wells(dataset)

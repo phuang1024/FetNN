@@ -182,8 +182,8 @@ def test_optim(dataset, model, bv_floor, vth_target):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", default="../data/new_data_4.csv")
-    parser.add_argument("--model", default="runs/adam_3layer/model_latest.pt")
+    parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
+    parser.add_argument("--model", default="runs/data5_adam/model_latest.pt")
     args = parser.parse_args()
 
     dataset = FetDataset(args.data, "cpu")

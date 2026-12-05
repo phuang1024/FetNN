@@ -158,7 +158,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("log_dir", type=Path)
-    parser.add_argument("--data", default="../data/new_data_4.csv")
+    parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
     args = parser.parse_args()
 
     # Make datasets.
