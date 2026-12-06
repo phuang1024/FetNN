@@ -28,7 +28,7 @@ class FetProblem(cyipopt.Problem):
         # Superpose with given x constrs.
         for ind, min_val, max_val in x_constrs:
             x_mins[ind] = max(x_mins[ind], min_val)
-            x_maxes[ind] = max(x_maxes[ind], max_val)
+            x_maxes[ind] = min(x_maxes[ind], max_val)
 
         # Y constrs.
         y_mins = torch.full([4], -1e9)
@@ -109,30 +109,47 @@ class FetProblem(cyipopt.Problem):
         return True
 
 
-def test_ipopt():
-    nlp = FetProblem(
-        dataset,
-        x_constrs=[],
-        y_constrs=[
-            (1, bv_logit, 1e9),
-            (3, vth_logit - 0.2, vth_logit + 0.2),
-        ],
-    )
-
+def run_nlp(nlp):
+    """Call run and post process results.
+    """
     x0 = np.zeros([X_DIM], dtype=np.float32)
     x, info = nlp.solve(x0)
 
-    x = torch.tensor(x)
-    recipe = dataset.unnormalize(x.unsqueeze(0), range(X_DIM))
-    print("Logits:", x)
-    print("Recipe:", recipe)
-    write_recipes(recipe, "nodes.csv")
+    with torch.no_grad():
+        traj_x = torch.tensor(nlp.traj, dtype=torch.float32)
+        traj_y = model(traj_x)
+        # TODO.
+        losses = torch.zeros([len(traj_x)])
 
-    traj_x = torch.tensor(nlp.traj, dtype=torch.float32)
-    traj_y = model(traj_x)
-    losses = torch.zeros([len(traj_x)])
+    # Result for plotting function.
+    result = (traj_x, traj_y, losses)
 
-    plot_2d_trajs(dataset, [(traj_x, traj_y, losses)], ["Ipopt"], 1)
+    # Unnormalize to generate recipe.
+    x_final = traj_x[-1]
+    recipe = dataset.unnormalize(x_final.unsqueeze(0), range(X_DIM)).squeeze(0)
+
+    return result, recipe
+
+
+def test_ipopt():
+    x_constrs = []
+    y_constrs = [
+        (1, bv_logit, 1e9),
+        (3, vth_logit - 0.2, vth_logit + 0.2),
+    ]
+
+    # Standard problem.
+    nlp = FetProblem(dataset, x_constrs, y_constrs)
+    result1, recipe1 = run_nlp(nlp)
+
+    # Constrain to 1 well device.
+    x_constrs.append((3, -1e9, well2_null))
+    x_constrs.append((4, -1e9, well3_null))
+    nlp = FetProblem(dataset, x_constrs, y_constrs)
+    result2, recipe2 = run_nlp(nlp)
+
+    write_recipes([recipe1, recipe2], "nodes.csv")
+    plot_2d_trajs(dataset, [result1, result2], ["Standard", "Single well device"], 1)
 
 
 def test_gd():
