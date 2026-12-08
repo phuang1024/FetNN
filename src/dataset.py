@@ -172,14 +172,17 @@ def plot_feature_sequential(dataset: FetDataset):
     plt.show()
 
 
-def plot_2d(dataset, col1, col2, label1="", label2=""):
-    """Scatter plot 2 features.
+def plot_2d(dataset, target_col):
+    """Scatter plot target_col feature against all other features.
     """
-    plt.figure()
-    plt.scatter(dataset.raw_data[:, col1], dataset.raw_data[:, col2])
+    plt.figure(figsize=(14, 14))
 
-    plt.xlabel(label1)
-    plt.ylabel(label2)
+    for i in range(dataset.data.shape[1]):
+        plt.subplot(5, 3, i + 1)
+        plt.scatter(dataset.raw_data[:, i], dataset.raw_data[:, target_col])
+        plt.xlabel(dataset.labels[i])
+        plt.ylabel(dataset.labels[target_col])
+
     plt.tight_layout()
     plt.show()
 
@@ -222,8 +225,8 @@ def plot_diff_wells(dataset):
 
     one_wells = np.array(one_wells)
     three_wells = np.array(three_wells)
-    plt.scatter(one_wells[:, 0], one_wells[:, 1], label="One well")
     plt.scatter(three_wells[:, 0], three_wells[:, 1], label="Three wells")
+    plt.scatter(one_wells[:, 0], one_wells[:, 1], label="One well")
 
     plt.xlabel("BV")
     plt.ylabel("Rsp")
@@ -246,8 +249,8 @@ if __name__ == "__main__":
     print("  x:", x.shape, x.dtype, x)
     print("  y:", y.shape, y.dtype, y)
 
-    plot_feature_dists(dataset)
+    #plot_feature_dists(dataset)
     #plot_feature_sequential(dataset)
-    #plot_2d(dataset, 1, -4, "tox", "Rsp")
+    plot_2d(dataset, -3)
     #plot_extremity(dataset)
     #plot_diff_wells(dataset)

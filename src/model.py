@@ -30,11 +30,11 @@ class FetDNNModel(nn.Module):
 
             nn.Linear(self.dim_hidden, self.dim_hidden),
             nn.SiLU(),
-            nn.Dropout(0.1),
+            nn.Dropout(0.2),
 
             nn.Linear(self.dim_hidden, self.dim_hidden),
             nn.SiLU(),
-            nn.Dropout(0.1),
+            nn.Dropout(0.2),
 
             nn.Linear(self.dim_hidden, Y_DIM),
         )
@@ -46,14 +46,14 @@ class FetDNNModel(nn.Module):
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 ADAM_BS = 32
-ADAM_LR = 2e-3
+ADAM_LR = 1e-3
 WEIGHT_DECAY = 1e-4
 
 METRIC_NAMES = ("Rsp", "BV", "Rout", "vth")
 
 
 @torch.no_grad()
-def augment_data(x, y, noise=5e-3):
+def augment_data(x, y, noise=1e-2):
     # Random noise.
     x = x + torch.randn_like(x) * noise
     y = y + torch.randn_like(y) * noise
@@ -175,18 +175,18 @@ if __name__ == "__main__":
     print("Num params:", num_params)
 
     # Make optimizers.
-    lbfgs = torch.optim.LBFGS(model.parameters(), line_search_fn="strong_wolfe")
+    #lbfgs = torch.optim.LBFGS(model.parameters(), line_search_fn="strong_wolfe")
     adam = torch.optim.AdamW(model.parameters(), lr=ADAM_LR, weight_decay=WEIGHT_DECAY)
-    #adam_sched = torch.optim.lr_scheduler.StepLR(adam, 200, 0.6)
+    adam_sched = torch.optim.lr_scheduler.StepLR(adam, 400, 0.7)
 
     # Logging.
     writer = SummaryWriter(args.log_dir)
     global_step = 0
 
-    for epoch in trange(300, desc="Adam"):
+    for epoch in trange(2000, desc="Adam"):
         train_epoch_adam(adam)
         val_epoch()
-        #adam_sched.step()
+        adam_sched.step()
         global_step += 1
 
     """

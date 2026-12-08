@@ -47,7 +47,7 @@ class FetProblem(cyipopt.Problem):
         )
 
         self.add_option("mu_strategy", "monotone")
-        self.add_option("mu_init", 3e-2)
+        self.add_option("mu_init", 5e-2)
 
         self.add_option("max_iter", 20)
 
@@ -135,7 +135,7 @@ def test_ipopt():
     x_constrs = []
     y_constrs = [
         (1, bv_logit, 1e9),
-        (3, vth_logit - 0.2, vth_logit + 0.2),
+        (3, vth_logit - 0.1, vth_logit + 0.1),
     ]
 
     # Standard problem.
@@ -174,7 +174,7 @@ def test_gd():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
-    parser.add_argument("--model", default="runs/data5_adam/model_latest.pt")
+    parser.add_argument("--model", default="runs/long_train_augged/model_latest.pt")
     args = parser.parse_args()
 
     dataset = FetDataset(args.data, "cpu")
