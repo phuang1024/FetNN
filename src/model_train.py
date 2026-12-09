@@ -8,40 +8,12 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.data import DataLoader, random_split
 from torch.utils.tensorboard import SummaryWriter
 from tqdm import trange
 
-from dataset import *
-
-
-class FetDNNModel(nn.Module):
-    """DNN forward surrogate model.
-    (B, X_DIM) -> (B, Y_DIM)
-    """
-    # TODO tune this.
-    dim_hidden = 24
-
-    def __init__(self):
-        super().__init__()
-
-        self.mlp = nn.Sequential(
-            nn.Linear(X_DIM, self.dim_hidden),
-            nn.SiLU(),
-
-            nn.Linear(self.dim_hidden, self.dim_hidden),
-            nn.SiLU(),
-            nn.Dropout(0.2),
-
-            nn.Linear(self.dim_hidden, self.dim_hidden),
-            nn.SiLU(),
-            nn.Dropout(0.2),
-
-            nn.Linear(self.dim_hidden, Y_DIM),
-        )
-
-    def forward(self, x):
-        return self.mlp(x)
-
+from data_load import *
+from model_dnn import FetDNNModel
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -124,8 +96,8 @@ def val_epoch():
     pred = model(x)
 
     # Unnorm y and pred.
-    y_unnorm = dataset.unnormalize(y, (-4, -3, -2, -1))
-    pred_unnorm = dataset.unnormalize(pred, (-4, -3, -2, -1))
+    y_unnorm = dataset.normed_to_raw(y, (-4, -3, -2, -1))
+    pred_unnorm = dataset.normed_to_raw(pred, (-4, -3, -2, -1))
 
     # Per dim loss.
     for i in range(4):
