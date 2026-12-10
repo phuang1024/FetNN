@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 from tqdm import trange
 
@@ -25,7 +25,7 @@ METRIC_NAMES = ("Rsp", "BV", "Rout", "vth")
 
 
 @torch.no_grad()
-def augment_data(x, y, noise=1e-2):
+def augment_data(x, y, noise=1e-3):
     # Random noise.
     x = x + torch.randn_like(x) * noise
     y = y + torch.randn_like(y) * noise
@@ -135,9 +135,7 @@ if __name__ == "__main__":
 
     # Make datasets.
     dataset = FetDataset(args.data, DEVICE)
-    train_len = int(len(dataset) * 0.8)
-    val_len = len(dataset) - train_len
-    train_data, val_data = random_split(dataset, (train_len, val_len))
+    train_data, val_data = split_train_val(dataset)
 
     # Make model.
     model = FetDNNModel().to(DEVICE)
@@ -155,7 +153,7 @@ if __name__ == "__main__":
     writer = SummaryWriter(args.log_dir)
     global_step = 0
 
-    for epoch in trange(2000, desc="Adam"):
+    for epoch in trange(1000, desc="Adam"):
         train_epoch_adam(adam)
         val_epoch()
         adam_sched.step()
