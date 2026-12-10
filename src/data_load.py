@@ -4,7 +4,7 @@
 import csv
 
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, random_split
 
 X_DIM = 11
 Y_DIM = 4
@@ -161,3 +161,12 @@ class FetDataset(Dataset):
         x = self.normed_data[index, :X_DIM]
         y = self.normed_data[index, X_DIM:]
         return x, y
+
+
+def split_train_val(dataset):
+    train_len = int(len(dataset) * 0.8)
+    val_len = len(dataset) - train_len
+
+    rand = torch.Generator().manual_seed(42)
+    train_data, val_data = random_split(dataset, (train_len, val_len), generator=rand)
+    return train_data, val_data

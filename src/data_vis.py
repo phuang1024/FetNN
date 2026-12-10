@@ -3,7 +3,7 @@
 
 import matplotlib.pyplot as plt
 
-from data_load import FetDataset, DO_LOG
+from data_load import *
 
 
 def plot_foreach_feature(dataset: FetDataset, y_label):
@@ -114,6 +114,22 @@ def plot_diff_wells(dataset):
     plt.show()
 
 
+def plot_train_val_split(dataset):
+    def scatter(inds, label):
+        plt.scatter(dataset.raw_data[inds, -3], dataset.raw_data[inds, -4], label=label)
+
+    train_data, val_data = split_train_val(dataset)
+
+    plt.figure()
+    scatter(train_data.indices, label="Train")
+    scatter(val_data.indices, label="Val")
+
+    plt.legend()
+    plt.title("Dataset train and val split, fixed seed.")
+    plt.tight_layout()
+    plt.show()
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
@@ -127,8 +143,9 @@ if __name__ == "__main__":
     print("  x:", x.shape, x.dtype, x)
     print("  y:", y.shape, y.dtype, y)
 
-    plot_feature_dists(dataset)
+    #plot_feature_dists(dataset)
     #plot_feature_sequential(dataset)
     #plot_2d(dataset, -3)
     #plot_extremity(dataset)
     #plot_diff_wells(dataset)
+    plot_train_val_split(dataset)
