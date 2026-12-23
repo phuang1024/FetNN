@@ -1,4 +1,5 @@
-"""Framework for inverse design via GD.
+"""Inverse design via first order optim (Adam)
+and manually map constraints to barriers.
 """
 
 import argparse
@@ -7,8 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from dataset import *
-from model import FetDNNModel
+from data_load import *
+from model_dnn import FetDNNModel
 
 
 class InverseGD:

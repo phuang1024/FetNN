@@ -7,10 +7,11 @@ import cyipopt
 import numpy as np
 import torch
 
-from dataset import FetDataset, X_DIM
-from inverse_gd import *
-from model import FetDNNModel
-from test_design import plot_2d_trajs, write_recipes
+from data_load import FetDataset, X_DIM
+from model_dnn import FetDNNModel
+#from opt_gd import *
+from opt_vis import *
+#from test_design import plot_2d_trajs, write_recipes
 
 
 class FetProblem(cyipopt.Problem):
@@ -126,7 +127,7 @@ def run_nlp(nlp):
 
     # Unnormalize to generate recipe.
     x_final = traj_x[-1]
-    recipe = dataset.unnormalize(x_final.unsqueeze(0), range(X_DIM)).squeeze(0)
+    recipe = dataset.normed_to_raw(x_final.unsqueeze(0), range(X_DIM)).squeeze(0)
 
     return result, recipe
 
@@ -174,7 +175,7 @@ def test_gd():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
-    parser.add_argument("--model", default="runs/long_train_augged/model_latest.pt")
+    parser.add_argument("--model", default="runs/adam1/model_latest.pt")
     args = parser.parse_args()
 
     dataset = FetDataset(args.data, "cpu")
@@ -185,11 +186,11 @@ if __name__ == "__main__":
 
     BV_TARGET = 18
     VTH_TARGET = 1.5
-    bv_logit, vth_logit = dataset.normalize([[BV_TARGET, VTH_TARGET]], [-3, -1]).squeeze(0)
+    bv_logit, vth_logit = dataset.raw_to_normed([[BV_TARGET, VTH_TARGET]], [-3, -1]).squeeze(0)
 
     # Doping value when a well is not used.
     WELL_NULL = 1e10
-    well2_null, well3_null = dataset.normalize([[WELL_NULL, WELL_NULL]], [3, 4]).squeeze(0)
+    well2_null, well3_null = dataset.raw_to_normed([[WELL_NULL, WELL_NULL]], [3, 4]).squeeze(0)
 
     for name in ("bv_logit", "vth_logit", "well2_null", "well3_null"):
         print(f"Target logit: {name} = {eval(name)}")

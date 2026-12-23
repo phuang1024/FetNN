@@ -122,7 +122,7 @@ class FetDataset(Dataset):
         if cols is None:
             cols = range(data.shape[1])
 
-        data = data.clone()
+        data = torch.tensor(data)
         for i in range(data.shape[1]):
             if not DO_NORM[cols[i]]:
                 continue
@@ -137,7 +137,7 @@ class FetDataset(Dataset):
         if cols is None:
             cols = range(data.shape[1])
 
-        data = data.clone()
+        data = torch.tensor(data)
         for i in range(data.shape[1]):
             if not DO_NORM[cols[i]]:
                 continue
@@ -148,11 +148,9 @@ class FetDataset(Dataset):
 
         return data
 
-    def normed_to_nn(self, data):
-        pass
+    #def normed_to_nn(self, data):
 
-    def nn_to_normed(self, data):
-        pass
+    #def nn_to_normed(self, data):
 
     def __len__(self):
         return self.normed_data.shape[0]

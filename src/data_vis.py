@@ -2,6 +2,7 @@
 """
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 from data_load import *
 
@@ -41,9 +42,9 @@ def plot_feature_sequential(dataset: FetDataset):
     """
     plt.figure(figsize=(20, 20))
 
-    for i in range(dataset.data.shape[1]):
+    for i in range(dataset.raw_data.shape[1]):
         plt.subplot(5, 3, i + 1)
-        plt.plot(dataset.data[:, i])
+        plt.plot(dataset.raw_data[:, i])
         plt.title(dataset.labels[i])
 
     plt.tight_layout()
@@ -55,7 +56,7 @@ def plot_2d(dataset, target_col):
     """
     plt.figure(figsize=(14, 14))
 
-    for i in range(dataset.data.shape[1]):
+    for i in range(dataset.raw_data.shape[1]):
         plt.subplot(5, 3, i + 1)
         plt.scatter(dataset.raw_data[:, i], dataset.raw_data[:, target_col])
         plt.xlabel(dataset.labels[i])
@@ -68,7 +69,7 @@ def plot_2d(dataset, target_col):
 def plot_extremity(dataset):
     """On BV-Rsp 2D space, color each point by how extreme the recipe X is."""
     indices = torch.tensor([2])
-    xs = dataset.data[:, indices]
+    xs = dataset.raw_data[:, indices]
     mins = dataset.mins[indices]
     maxes = dataset.maxes[indices]
 
@@ -92,7 +93,7 @@ def plot_diff_wells(dataset):
     one_wells = []
     three_wells = []
 
-    for i in range(dataset.data.shape[0]):
+    for i in range(dataset.raw_data.shape[0]):
         well2 = dataset.raw_data[i, 3] > 1.1e10
         well3 = dataset.raw_data[i, 4] > 1.1e10
         point = [dataset.raw_data[i, -3], dataset.raw_data[i, -4]]
@@ -145,7 +146,7 @@ if __name__ == "__main__":
 
     #plot_feature_dists(dataset)
     #plot_feature_sequential(dataset)
-    #plot_2d(dataset, -3)
+    plot_2d(dataset, -4)
     #plot_extremity(dataset)
     #plot_diff_wells(dataset)
-    plot_train_val_split(dataset)
+    #plot_train_val_split(dataset)
