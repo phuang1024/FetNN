@@ -9,7 +9,7 @@ from model_dnn import FetDNNModel
 
 @torch.no_grad()
 def plot_accuracy(x_col, y_col):
-    """Plot accuracy of model on all dataset points,
+    """Plot loss per dataset sample,
     and display on 2D space of chosen features.
     """
     # Get MSE per sample.
@@ -58,7 +58,7 @@ def plot_accuracy(x_col, y_col):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
-    parser.add_argument("--model", default="runs/adam5_splitSeed/model_latest.pt")
+    parser.add_argument("--model")
     args = parser.parse_args()
 
     dataset = FetDataset(args.data, "cpu")

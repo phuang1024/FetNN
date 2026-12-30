@@ -17,8 +17,7 @@ from model_dnn import FetDNNModel
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-ADAM_BS = 32
-ADAM_LR = 1e-3
+INIT_LR = 3e-3
 WEIGHT_DECAY = 1e-4
 
 METRIC_NAMES = ("Rsp", "BV", "Rout", "vth")
@@ -32,10 +31,10 @@ def augment_data(x, y, noise=1e-3):
     return x, y
 
 
-def train_epoch_adam(optim):
+def train_epoch_adam(optim, batch_size):
     """Train with Adam optimizer.
     """
-    train_loader = DataLoader(train_data, batch_size=ADAM_BS, shuffle=True)
+    train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True)
     model.train()
 
     total_mse = 0
@@ -146,24 +145,24 @@ if __name__ == "__main__":
 
     # Make optimizers.
     #lbfgs = torch.optim.LBFGS(model.parameters(), line_search_fn="strong_wolfe")
-    adam = torch.optim.AdamW(model.parameters(), lr=ADAM_LR, weight_decay=WEIGHT_DECAY)
-    adam_sched = torch.optim.lr_scheduler.StepLR(adam, 400, 0.7)
+    adam = torch.optim.AdamW(model.parameters(), lr=INIT_LR, weight_decay=WEIGHT_DECAY)
+    adam_sched = torch.optim.lr_scheduler.CosineAnnealingLR(adam, 2000, 3e-4)
 
     # Logging.
     writer = SummaryWriter(args.log_dir)
     global_step = 0
 
-    for epoch in trange(1000, desc="Adam"):
-        train_epoch_adam(adam)
-        val_epoch()
-        adam_sched.step()
-        global_step += 1
+    def train_interval(epochs, batch_size, do_lr_decay, desc):
+        global global_step
+        for epoch in trange(epochs, desc=desc):
+            train_epoch_adam(adam, batch_size)
+            val_epoch()
+            if do_lr_decay:
+                adam_sched.step()
+            global_step += 1
 
-    """
-    for epoch in trange(100, desc="LBFGS"):
-        train_epoch_lbfgs(lbfgs)
-        val_epoch()
-        global_step += 1
-    """
+    train_interval(100, len(dataset), False, "Full batch")
+    train_interval(1500, 64, True, "Standard Adam")
+    train_interval(100, len(dataset), False, "Full batch")
 
     torch.save(model.state_dict(), args.log_dir / "model_latest.pt")
