@@ -26,9 +26,16 @@ class FetProblem(cyipopt.Problem):
         # X constrs.
         x_mins = dataset.mins[:X_DIM].clone()
         x_maxes = dataset.maxes[:X_DIM].clone()
+        # Constrain nwell dose to 5e12 instead of 1e10.
+        nwell_mins = dataset.raw_to_normed([[5e12] * 3], (2, 3, 4))
+        x_mins[2:5] = nwell_mins
+
         # Superpose with given x constrs.
         for ind, min_val, max_val in x_constrs:
             x_mins[ind] = max(x_mins[ind], min_val)
+            x_maxes[ind] = max(x_maxes[ind], min_val)
+
+            x_mins[ind] = min(x_mins[ind], max_val)
             x_maxes[ind] = min(x_maxes[ind], max_val)
 
         # Y constrs.
@@ -36,7 +43,10 @@ class FetProblem(cyipopt.Problem):
         y_maxes = torch.full([4], 1e9)
         for ind, min_val, max_val in y_constrs:
             y_mins[ind] = max(y_mins[ind], min_val)
-            y_maxes[ind] = max(y_maxes[ind], max_val)
+            y_maxes[ind] = max(y_maxes[ind], min_val)
+
+            y_mins[ind] = min(y_mins[ind], max_val)
+            y_maxes[ind] = min(y_maxes[ind], max_val)
 
         super().__init__(
             n=X_DIM,
@@ -48,9 +58,9 @@ class FetProblem(cyipopt.Problem):
         )
 
         self.add_option("mu_strategy", "monotone")
-        self.add_option("mu_init", 5e-2)
+        self.add_option("mu_init", 0.01)
 
-        self.add_option("max_iter", 20)
+        self.add_option("max_iter", 30)
 
         # Result caching.
         self.last_x = 0
@@ -175,7 +185,7 @@ def test_gd():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="../data/new_data_5_filtered.csv")
-    parser.add_argument("--model", default="runs/adam1/model_latest.pt")
+    parser.add_argument("--model")
     args = parser.parse_args()
 
     dataset = FetDataset(args.data, "cpu")

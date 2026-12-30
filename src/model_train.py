@@ -146,7 +146,7 @@ if __name__ == "__main__":
     # Make optimizers.
     #lbfgs = torch.optim.LBFGS(model.parameters(), line_search_fn="strong_wolfe")
     adam = torch.optim.AdamW(model.parameters(), lr=INIT_LR, weight_decay=WEIGHT_DECAY)
-    adam_sched = torch.optim.lr_scheduler.CosineAnnealingLR(adam, 2000, 3e-4)
+    adam_sched = torch.optim.lr_scheduler.CosineAnnealingLR(adam, 1500, 3e-4)
 
     # Logging.
     writer = SummaryWriter(args.log_dir)
@@ -161,8 +161,8 @@ if __name__ == "__main__":
                 adam_sched.step()
             global_step += 1
 
-    train_interval(100, len(dataset), False, "Full batch")
+    train_interval(200, 256, False, "Large batch")
     train_interval(1500, 64, True, "Standard Adam")
-    train_interval(100, len(dataset), False, "Full batch")
+    train_interval(200, 256, False, "Large batch")
 
     torch.save(model.state_dict(), args.log_dir / "model_latest.pt")
