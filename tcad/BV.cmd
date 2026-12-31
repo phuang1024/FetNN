@@ -1,16 +1,15 @@
 ## Tool: Sentaurus Device 
 ## Characteristics: Breakdown voltage
 ## Dependency: Should be run after the process simulation of NMOS device
-#setdep @node|DevMesh@
 
 
 ## Input and Output Files
 File {
-	grid      = "n@node|DevMesh@_final_fps.tdr"
-	current   = "@plot@"
-	output    = "@log@"
-	plot      = "@tdrdat@"
-	parameter = "@parameter@"
+	grid      = "meshing.tdr"
+	current   = "BV.plt"
+	output    = "BV.log"
+	plot      = "BV.tdr"
+	parameter = "sdevice.par"
 }
 
 ## Electrical contacts
@@ -23,10 +22,10 @@ Electrode {
 
 
 Thermode{
-	{ Name="source"    Temperature= 300.0 SurfaceResistance= @ThermalR@ } 
-	{ Name="drain"     Temperature= 300.0 SurfaceResistance= @ThermalR@ } 
-	{ Name="gate"      Temperature= 300.0 SurfaceResistance= @ThermalR@ }
-	{ Name="substrate" Temperature= 300.0 SurfaceResistance= @ThermalR@ }
+	{ Name="source"    Temperature= 300.0 SurfaceResistance= 5e-4 } 
+	{ Name="drain"     Temperature= 300.0 SurfaceResistance= 5e-4 } 
+	{ Name="gate"      Temperature= 300.0 SurfaceResistance= 5e-4 }
+	{ Name="substrate" Temperature= 300.0 SurfaceResistance= 5e-4 }
 }
 
 ## Physics models
@@ -96,7 +95,7 @@ Solve {
 	Coupled(Iterations=100 LineSearchDamping=1e-4) { Poisson Electron } 
 	Coupled {Poisson Electron Hole}     
 	
-	NewCurrentPrefix="BV_" 	
+	#NewCurrentPrefix="BV_" 	
 	## Ramp drain voltage until the device drain current exceeds 100 uA  
 	Quasistationary( 
 	InitialStep= 1e-3 MinStep= 1e-18 MaxStep= 0.01

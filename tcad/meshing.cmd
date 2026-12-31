@@ -3,7 +3,7 @@
 ## Meshing for Device Simulation
 ## ------------------------------------------------------------------------------
 ## Initialize with the TDR file from the process simulation 
-init tdr= n@node|LDMOSprocess@_before_mesh
+init tdr= process
 pdbSet InfoDefault 1
 
 ## Clear all the lines and refineboxes defined earlier for the process simulation
@@ -29,19 +29,19 @@ contact name= "substrate" box Silicon \
 ##---------------------------------------------------
 	
 refinebox name= Global \
-	  refine.max.edge= "1.0 0.5 0.5" refine.min.edge= "@<dmesh * 0.1>@ @<dmesh * 0.3>@ @<dmesh * 0.3>@" \
+	  refine.max.edge= "1.0 0.5 0.5" refine.min.edge= "0.1 0.3 0.3" \
 	  refine.fields= { NetActive } def.max.asinhdiff= 0.38 adaptive Silicon 	   
 
 refinebox name= topref \
-	  refine.max.edge= "0.3 0.2 0.2" refine.min.edge= "@<dmesh * 0.01>@ @<dmesh * 0.02>@ @<dmesh * 0.02>@" \
+	  refine.max.edge= "0.3 0.2 0.2" refine.min.edge= "0.01 0.02 0.02" \
 	  refine.fields= { NetActive } def.max.asinhdiff= 0.2 adaptive Silicon min= "0.0 0.0" max= "2.9 $Ymax"
 
 ## Very fine meshing is required at Si/SiO2 interface to model degradation kinetics accurately	  
-refinebox name= Ref_channel min.normal.size= @<dmesh * 0.0005>@ normal.growth.ratio= 1.5 \
+refinebox name= Ref_channel min.normal.size= 0.0005 normal.growth.ratio= 1.5 \
           interface.materials= { Silicon } \
 	  min= "0.0 [expr $Lb+$Ls]" max= "0.1 [expr $Ymax/2.0]"
 	  
-refinebox name= Ref_sti min.normal.size= @<dmesh * 0.001>@ normal.growth.ratio= 1.5 \
+refinebox name= Ref_sti min.normal.size= 0.001 normal.growth.ratio= 1.5 \
           interface.materials= { Silicon }
 	  	  
     
@@ -50,6 +50,6 @@ grid remesh
 
 
 ## Save TDR for device simulation
-struct tdr= n@node@_final !Gas
+struct tdr= meshing !Gas
 
 ## End of re-meshing for Sentaurus Device Simulation  

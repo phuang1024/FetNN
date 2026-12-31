@@ -1,16 +1,15 @@
 ## Tool: Sentaurus Device 
 ## Characteristics: IdVd
 ## Dependency: Should be run after the process simulation of NMOS device
-#setdep @node|DevMesh@
 
 
 ## Input and Output Files
 File {
-	grid      = "n@node|DevMesh@_final_fps.tdr"
-	current   = "@plot@"
-	output    = "@log@"
-	plot      = "@tdrdat@"
-	parameter = "@parameter@"
+	grid      = "meshing.tdr"
+	current   = "IdVd.plt"
+	output    = "IdVd.log"
+	plot      = "IdVd.tdr"
+	parameter = "sdevice.par"
 }
 
 ## Electrical contacts
@@ -23,10 +22,10 @@ Electrode {
 
 
 Thermode{
-	{ Name="source"    Temperature= 300.0 SurfaceResistance= @ThermalR@ } 
-	{ Name="drain"     Temperature= 300.0 SurfaceResistance= @ThermalR@ } 
-	{ Name="gate"      Temperature= 300.0 SurfaceResistance= @ThermalR@ }
-	{ Name="substrate" Temperature= 300.0 SurfaceResistance= @ThermalR@ }
+	{ Name="source"    Temperature= 300.0 SurfaceResistance= 5e-4 } 
+	{ Name="drain"     Temperature= 300.0 SurfaceResistance= 5e-4 } 
+	{ Name="gate"      Temperature= 300.0 SurfaceResistance= 5e-4 }
+	{ Name="substrate" Temperature= 300.0 SurfaceResistance= 5e-4 }
 }
 
 ## Physics models
@@ -97,13 +96,14 @@ Solve {
 	Coupled { Poisson Electron Hole }  
 	
 	*- Vg sweep
+	NewCurrentPrefix="init_" 	
 	Quasistationary( 
 	InitialStep= 1e-4 MinStep= 1e-5 MaxStep= 1.0
 	Increment= 1.5 Decrement= 2.0
-	Goal { Name="gate" Voltage= @Vg@ } 	      	      
+	Goal { Name="gate" Voltage= 10 } 	      	      
 	){ Coupled { Poisson Electron Hole Temperature }    } 
 	
-	NewCurrentPrefix="IdVd_" 	
+	NewCurrentPrefix="" 	
 	*- Vd sweep
 	Quasistationary( 
 	InitialStep= 1e-6 MinStep= 1e-12 MaxStep= 0.1

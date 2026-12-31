@@ -7,7 +7,7 @@ math coord.ucs
 ## --------------------------------------------------------------------
 ## Global mesh settings and mesh in newly generated layers
 ## --------------------------------------------------------------------
-grid set.min.normal.size= @<pmesh *0.01>@ set.normal.growth.ratio.2d= 1.8
+grid set.min.normal.size= 0.01 set.normal.growth.ratio.2d= 1.8
 ## Silicon interface refinement
 refinebox interface.materials= { Silicon } 
 mgoals accuracy= 1.0e-5 resolution= 0.2
@@ -24,29 +24,29 @@ pdbSet Grid AdaptiveField Refine.Target.Length 1e30
 ## To get stdev.min use [lindex [implant species energy= val dose= val get.moments] 5]
  
 refinebox name= Global_Boron adaptive Silicon \
-	refine.min.edge= "@<pmesh * 0.02>@ @<pmesh * 0.03>@ @<pmesh * 0.03>@" \
-	refine.max.edge= "@<pmesh * 1.0>@ @< pmesh * 0.3>@ @< pmesh *  0.3>@" \
+	refine.min.edge= "0.02 0.03 0.03" \
+	refine.max.edge= "0 0.3 0.3" \
 	abs.error=       "Boron= 1e13" \
 	rel.error=       "Boron= 0.5" \
 	max.dose.error=  "Boron= 4.0e11"
 
 refinebox name= Global_Phosphorus adaptive Silicon \
-	refine.min.edge= "@<pmesh * 0.02>@ @<pmesh * 0.03>@ @<pmesh * 0.03>@" \
-	refine.max.edge= "@<pmesh * 1.0>@ @< pmesh * 0.3>@ @< pmesh *  0.3>@" \
+	refine.min.edge= "0.02 0.03 0.03" \
+	refine.max.edge= "0 0.3 0.3" \
 	abs.error=       "Phosphorus= 1e13" \
 	rel.error=       "Phosphorus= 0.5" \
 	max.dose.error=  "Phosphorus= 1e11"
 
 refinebox name= Global_Arsenic adaptive Silicon \
-	refine.min.edge= "@<pmesh * 0.02>@ @<pmesh * 0.03>@ @<pmesh * 0.03>@" \
-	refine.max.edge= "@<pmesh * 1.0>@ @< pmesh * 0.3>@ @< pmesh *  0.3>@" \
+	refine.min.edge= "0.02 0.03 0.03" \
+	refine.max.edge= "0 0.3 0.3" \
 	abs.error=       "Arsenic= 1e13" \
 	rel.error=       "Arsenic= 0.5" \
 	max.dose.error=  "Arsenic= 1e10"
 	
 ## Refinement based on NetActive profile 
 refinebox name= Global_NetActive \
-	  refine.max.edge= "1.0 0.5 0.5" refine.min.edge= "@<pmesh * 0.02>@ @<pmesh * 0.03>@ @<pmesh * 0.03>@" \
+	  refine.max.edge= "1.0 0.5 0.5" refine.min.edge= "0.02 0.03 0.03" \
 	  refine.fields= { NetActive } def.max.asinhdiff= 0.25 adaptive Silicon 	   
 	
 ## ------------------------------------------------------------------
@@ -64,17 +64,20 @@ AdvancedPowerDeviceMode
 ## Geometric Parameter Definitions..
 fset angle 87.0
 
+# External params.
+include process_params.tcl
+
 fset Ymax 8.00
 fset Lb 0.50
-fset Lch @Lch@
+#fset Lch @Lch@
 fset Ls [expr ($Ymax/2.00) - $Lb - $Lch]
-fset Lacc @Lacc@
-fset Lhsti @< Lsti/2.0 >@
+#fset Lacc @Lacc@
+fset Lhsti [expr $Lsti / 2]
 fset Ld [expr ($Ymax/2.00) - $Lacc - (2.00 * $Lhsti)]
 
 fset Xmax 5.00
-fset tox @tox@
-fset tsti @tsti@
+#fset tox @tox@
+#fset tsti @tsti@
 ## -------------------------------------------------------------
 ## Mask definitions
 ## -------------------------------------------------------------
@@ -104,11 +107,11 @@ line y location= $Ymax    tag= right
 
 ## Substrate definition and initialization
 region Silicon xlo= top xhi= bottom ylo= left yhi= right substrate
-init Silicon field= Boron concentration= @psubD@ wafer.orient=100
+init Silicon field= Boron concentration= $psubD wafer.orient=100
 
 ## NWell Implantation and Annealing
 photo mask= NWELL thickness= 5.0<um>
-implant Phosphorus energy= 300<keV> dose= @nwellD@ tilt= 7 rotation= 25
+implant Phosphorus energy= 300<keV> dose= $nwellD tilt= 7 rotation= 25
 strip resist
 ## Annealing step
 temp_ramp name= ramp_nwell time= 40.0<min> temp= 700.0<C> t.final= 1100.0<C>
@@ -118,7 +121,7 @@ temp_ramp name= ramp_nwell time= 40.0<min> temp= 1100.0<C> t.final= 700.0<C>
 diffuse temp_ramp= ramp_nwell init= 0.1<min>
   
 ## Save TDR file in debug mode
-if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
+#if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
 
 ## STI 
 deposit oxide thickness= 0.05<um> isotropic
@@ -131,7 +134,7 @@ strip oxide
 deposit oxide coord= 0.0 fill
 
 ## Save TDR file in debug mode
-if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
+#if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
 
 ## Trap dependent Oxidation
 pdbSet Oxide_Silicon N2O TrapDependent 1
@@ -145,13 +148,13 @@ temp_ramp name= TempRampGox temperature=1000<C> time=10<min> gas_flow= GasFlowGo
 diffuse temp_ramp= TempRampGox
 
 
-select z= "N2O" name= "eTrappedCharge" store
+#select z= "N2O" name= "eTrappedCharge" store
 
 ## Save N20 and add back into simulation structure for degradation simulations
-struct tdr= n@node@_N2O
+#struct tdr= n@node@_N2O
 
 ## Save TDR file in debug mode
-if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
+#if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
 
 ## PolySilicon Deposition
 deposit PolySilicon mask= POLY thickness= 0.5 anisotropic
@@ -167,21 +170,21 @@ temp_ramp name= ramp_lownwell time= 20.0<min> temp= 950.0<C> t.final= 700.0<C>
 diffuse temp_ramp= ramp_lownwell init= 0.1<min>
 
 deposit Oxide thickness= 0.2 isotropic
-if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
+#if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
 etch Oxide thickness= 0.2*1.4 anisotropic 
 
 ## Save TDR file in debug mode
-if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
+#if {$debug} {incr plotNo; struct tdr= n@node@_${plotNo}}
 
 ## Reset APDM for high dose implantation steps
 AdvancedPowerDeviceModeReset
 ## N+ Source/Drain Implant
 photo mask= NPLUS thickness= 0.5
-implant Arsenic    dose= @nsD@ energy= 80<keV>  tilt= 0 rotation= 0  
+implant Arsenic    dose= $nsD energy= 80<keV>  tilt= 0 rotation= 0  
 strip resist
 ## Body contact implant
 photo mask= PBODY thickness= 0.5
-implant Boron dose= @pbD@ energy= 80
+implant Boron dose= $pbD energy= 80
 strip resist
 
 ## Annealing step
@@ -194,10 +197,10 @@ temp_ramp name= nplusdrv temp= 1050<C> t.final= 700<C> \
 diffuse temp_ramp= nplusdrv delT= 50.0 init= 0.1
 
 ## Load N20 for degradation simulations
-load tdr= n@node@_N2O species= { eTrappedCharge } actions= { replace }
+#load tdr= n@node@_N2O species= { eTrappedCharge } actions= { replace }
 
 
 ## LDMOS device after process simulation
-struct tdr= n@node@_before_mesh
+struct tdr= process
 
 ## End of Process Simulation of LDMOS device
