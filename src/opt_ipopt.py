@@ -58,7 +58,7 @@ class FetProblem(cyipopt.Problem):
         )
 
         self.add_option("mu_strategy", "monotone")
-        self.add_option("mu_init", 0.01)
+        self.add_option("mu_init", 0.1)
 
         self.add_option("max_iter", 30)
 
