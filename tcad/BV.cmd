@@ -14,7 +14,7 @@ File {
 
 ## Electrical contacts
 Electrode {
-	{ Name="drain"     Voltage= 0.0 Resistance= 5.0e10 }	
+	{ Name="drain"     Voltage= 0.0 Resistance= 1e10 }	
 	{ Name="source"    Voltage= 0.0 }		
 	{ Name="gate"      Voltage= 0.0 }
 	{ Name="substrate" Voltage= 0.0 }
@@ -95,13 +95,12 @@ Solve {
 	Coupled(Iterations=100 LineSearchDamping=1e-4) { Poisson Electron } 
 	Coupled {Poisson Electron Hole}     
 	
-	#NewCurrentPrefix="BV_" 	
-	## Ramp drain voltage until the device drain current exceeds 100 uA  
+	## Ramp drain voltage until the device drain current exceeds
 	Quasistationary( 
-	InitialStep= 1e-3 MinStep= 1e-18 MaxStep= 0.01
+	InitialStep= 0.01 MinStep= 1e-5 MaxStep= 0.01
 	Increment= 2.0 Decrement= 10.0
- 	Goal { Name="drain" Voltage= 1.0e4 } 
-	BreakCriteria {Current (Contact="drain" Absval= 100.0e-6 ) } 	      
+ 	Goal { Name="drain" Voltage= 200 } 
+	BreakCriteria {Current (Contact="drain" Absval= 1e-9 ) } 	      
 	){ Coupled { Poisson Electron Hole Temperature } }   	   
 	
 }

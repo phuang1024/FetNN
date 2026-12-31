@@ -98,7 +98,7 @@ Solve {
 	*- Vg sweep
 	NewCurrentPrefix="init_" 	
 	Quasistationary( 
-	InitialStep= 1e-4 MinStep= 1e-5 MaxStep= 1.0
+	InitialStep= 0.1 MinStep= 1e-3 MaxStep= 1.0
 	Increment= 1.5 Decrement= 2.0
 	Goal { Name="gate" Voltage= 10 } 	      	      
 	){ Coupled { Poisson Electron Hole Temperature }    } 
@@ -106,7 +106,7 @@ Solve {
 	NewCurrentPrefix="" 	
 	*- Vd sweep
 	Quasistationary( 
-	InitialStep= 1e-6 MinStep= 1e-12 MaxStep= 0.1
+	InitialStep= 0.01 MinStep= 1e-3 MaxStep= 0.1
 	Increment= 1.5 Decrement= 2.0
 	Goal { Name="drain" Voltage= 30.0 } 	      
 	){ Coupled { Poisson Electron Hole Temperature } 
