@@ -25,21 +25,21 @@ pdbSet Grid AdaptiveField Refine.Target.Length 1e30
  
 refinebox name= Global_Boron adaptive Silicon \
 	refine.min.edge= "0.02 0.03 0.03" \
-	refine.max.edge= "0 0.3 0.3" \
+	refine.max.edge= "1 0.3 0.3" \
 	abs.error=       "Boron= 1e13" \
 	rel.error=       "Boron= 0.5" \
 	max.dose.error=  "Boron= 4.0e11"
 
 refinebox name= Global_Phosphorus adaptive Silicon \
 	refine.min.edge= "0.02 0.03 0.03" \
-	refine.max.edge= "0 0.3 0.3" \
+	refine.max.edge= "1 0.3 0.3" \
 	abs.error=       "Phosphorus= 1e13" \
 	rel.error=       "Phosphorus= 0.5" \
 	max.dose.error=  "Phosphorus= 1e11"
 
 refinebox name= Global_Arsenic adaptive Silicon \
 	refine.min.edge= "0.02 0.03 0.03" \
-	refine.max.edge= "0 0.3 0.3" \
+	refine.max.edge= "1 0.3 0.3" \
 	abs.error=       "Arsenic= 1e13" \
 	rel.error=       "Arsenic= 0.5" \
 	max.dose.error=  "Arsenic= 1e10"
@@ -65,7 +65,7 @@ AdvancedPowerDeviceMode
 fset angle 87.0
 
 # External params.
-include process_params.tcl
+source process_params.tcl
 
 fset Ymax 8.00
 fset Lb 0.50

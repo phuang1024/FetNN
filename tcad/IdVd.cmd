@@ -5,7 +5,7 @@
 
 ## Input and Output Files
 File {
-	grid      = "meshing.tdr"
+	grid      = "meshing_fps.tdr"
 	current   = "IdVd.plt"
 	output    = "IdVd.log"
 	plot      = "IdVd.tdr"
