@@ -123,9 +123,7 @@ def init_weights(model):
 
 
 if __name__ == "__main__":
-    # For CPU utilization.
-    torch.set_num_threads(8)
-    torch.set_num_interop_threads(2)
+    torch.set_num_threads(1)
 
     parser = argparse.ArgumentParser()
     parser.add_argument("log_dir", type=Path)
@@ -161,8 +159,8 @@ if __name__ == "__main__":
                 adam_sched.step()
             global_step += 1
 
-    train_interval(200, 256, False, "Large batch")
+    train_interval(200, len(dataset), False, "Large batch")
     train_interval(1500, 64, True, "Standard Adam")
-    train_interval(200, 256, False, "Large batch")
+    train_interval(200, len(dataset), False, "Large batch")
 
     torch.save(model.state_dict(), args.log_dir / "model_latest.pt")

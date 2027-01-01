@@ -32,3 +32,8 @@ export_view "Doping.jpg" -plots $plt -resolution 1200x800 -format JPEG -overwrit
 set_field_prop -plot $plt -geom $tdr_file DopingConcentration -hide_bands
 set_field_prop -plot $plt -geom $tdr_file ElectrostaticPotential -show_bands
 export_view "BVVoltage.jpg" -plots $plt -resolution 1200x800 -format JPEG -overwrite
+
+# Breakdown.
+set_field_prop -plot $plt -geom $tdr_file ElectrostaticPotential -hide_bands
+set_field_prop -plot $plt -geom $tdr_file ImpactIonization -show_bands
+export_view "BVImpact.jpg" -plots $plt -resolution 1200x800 -format JPEG -overwrite

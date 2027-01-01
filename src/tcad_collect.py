@@ -42,11 +42,14 @@ def main():
             perf_values = read_perf_metrics(dir)
 
             # Compile final list of values.
-            curr_row = [number]
+            row = [number]
             for name in PROC_PARAMS:
-                curr_row.append(process_values[name])
-            curr_row.extend(perf_values)
-            results.append(curr_row)
+                row.append(process_values[name])
+            row.extend(perf_values)
+            results.append(row)
+
+    # Sort by exp number.
+    results.sort(key=lambda row: row[0])
 
     with open(args.out_csv, "w") as fp:
         # Header.
@@ -56,8 +59,9 @@ def main():
         header += "rsp,bv,vth\n"
         fp.write(header)
 
-        for res in results:
-            fp.write(",".join(res) + "\n")
+        for row in results:
+            row = map(str, row)
+            fp.write(",".join(row) + "\n")
 
 
 if __name__ == "__main__":
