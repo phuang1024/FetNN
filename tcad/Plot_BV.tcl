@@ -12,6 +12,10 @@ set Ids [get_variable_data "drain TotalCurrent" -dataset BV]
 # Extract BV.
 # Find Vd where Id=1e-9.
 ext::ExtractBVi -out BV -v $Vds -i $Ids -io 1e-9
+if {$BV == 0} {
+    echo "ExtractBVi failed, using max voltage."
+    ext::ExtractBVv -out BV -v $Vds -i $Ids -sign +1
+}
 echo "BV is [format %.3f $BV]"
 
 # Write to file.

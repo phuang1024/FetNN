@@ -21,7 +21,7 @@ TCAD_DIR = ROOT / ".." / "tcad"
 PARAMS = {
     "Lch": (1.5, 2, 1.5, 2.5),
     "Lacc": (0.2, 0.5, None, None),
-    "Lsti": (2.5, 2.5, 1, 2.5),
+    "Lsti": (2.5, 2.5, 1.5, 2.5),
     "tsti": (0.3, 0.3, 0.1, 0.5),
     "psubD": (5e16, 3e16, None, None),
     "nwellD": (1e13, 1e13, 0.5e13, 2e13),

@@ -1,8 +1,8 @@
 import argparse
 from pathlib import Path
 
-# Keep these process params.
-PROC_PARAMS = ("nwellD", "nwell_energy")
+# Record these process params.
+PROC_PARAMS = ("Lch", "Lsti", "tsti", "nwellD", "nwell_energy")
 
 
 def read_process_params(dir):

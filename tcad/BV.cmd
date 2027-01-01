@@ -14,7 +14,7 @@ File {
 
 ## Electrical contacts
 Electrode {
-	{ Name="drain"     Voltage= 0.0 Resistance= 1e10 }	
+	{ Name="drain"     Voltage= 0.0 Resistance= 1e8 }	
 	{ Name="source"    Voltage= 0.0 }		
 	{ Name="gate"      Voltage= 0.0 }
 	{ Name="substrate" Voltage= 0.0 }
