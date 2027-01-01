@@ -8,7 +8,7 @@
 File {
 	grid      = "meshing_fps.tdr"
 	current   = "IdVg.plt"
-	output    = "IdVg.log"
+	output    = "IdVg"
 	plot      = "IdVg.tdr"
 	parameter = "sdevice.par"
 }

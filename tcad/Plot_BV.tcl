@@ -18,3 +18,17 @@ echo "BV is [format %.3f $BV]"
 set fp [open "BV.txt" "w"]
 puts $fp $BV
 close $fp
+
+
+# Save some images of TDR.
+set tdr_file [load_file "BV.tdr"]
+set plt [create_plot -dataset $tdr_file]
+
+# Doping.
+set_field_prop -plot $plt -geom $tdr_file DopingConcentration -show_bands
+export_view "Doping.jpg" -plots $plt -resolution 1200x800 -format JPEG -overwrite
+
+# Voltage.
+set_field_prop -plot $plt -geom $tdr_file DopingConcentration -hide_bands
+set_field_prop -plot $plt -geom $tdr_file ElectrostaticPotential -show_bands
+export_view "BVVoltage.jpg" -plots $plt -resolution 1200x800 -format JPEG -overwrite

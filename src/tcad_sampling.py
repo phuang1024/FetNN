@@ -3,8 +3,10 @@ Stores each run's state on disk, so can be resumed between multiple script invoc
 """
 
 import argparse
+import random
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from subprocess import Popen, DEVNULL
+from subprocess import run, DEVNULL
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -63,27 +65,34 @@ def generate_tcad(params, run_dir):
 
 
 def concurrent_run(args, params_list):
-    """Generate and run given experiment params.
-    """
-    procs = []
-    for i, params in enumerate(params_list):
-        run_dir = args.out_dir / f"exp{i}"
+    """Generate and run given experiment params."""
+    def run_one(item):
+        param_i, params = item
+        run_dir = (args.out_dir / f"run{param_i}").resolve()
         generate_tcad(params, run_dir)
 
-        proc = Popen([str(run_dir / "run.sh")], stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
-        procs.append(proc)
+        print(f"Running {param_i}.")
+        res = run(
+            ["bash", "run.sh"],
+            stdin=DEVNULL,
+            stdout=DEVNULL,
+            stderr=DEVNULL,
+            cwd=run_dir,
+            check=False,
+        )
+        if res.returncode != 0:
+            print(f"Run {param_i} failed.")
 
-    for proc in procs:
-        proc.wait()
+    with ThreadPoolExecutor(max_workers=args.j) as pool:
+        list(pool.map(run_one, enumerate(params_list)))
 
 
-def sweep_nwelld(args):
+def test_random_sample(args):
     params_list = []
-    for i in range(10):
-        # Interp nwellD.
-        factor = np.interp(i, [0, 9], [0.5, 2])
+    for i in range(100):
         params = DEFAULT_PARAMS.copy()
-        params["nwellD"] = factor * 1e13
+        params["Lsti"] = random.uniform(0.5, 3.5)
+        params["tsti"] = random.uniform(0.15, 0.6)
         params_list.append(params)
 
     concurrent_run(args, params_list)
@@ -92,6 +101,7 @@ def sweep_nwelld(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir", type=Path)
+    parser.add_argument("-j", "--jobs", type=int, default=12)
     args = parser.parse_args()
 
-    sweep_nwelld(args)
+    test_random_sample(args)

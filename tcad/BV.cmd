@@ -7,7 +7,7 @@
 File {
 	grid      = "meshing_fps.tdr"
 	current   = "BV.plt"
-	output    = "BV.log"
+	output    = "BV"
 	plot      = "BV.tdr"
 	parameter = "sdevice.par"
 }
