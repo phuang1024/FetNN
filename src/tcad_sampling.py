@@ -18,11 +18,11 @@ ROOT = Path(__file__).absolute().parent
 TCAD_DIR = ROOT / ".." / "tcad"
 
 DEFAULT_PARAMS = {
-    "Lch": 1.5,
+    "Lch": 2,#1.5,
     "Lacc": 0.5,#0.2,
     "Lsti": 2.5,
     "tsti": 0.3,
-    "psubD": 1e16,#5e16,
+    "psubD": 3e16,#5e16,
     "nwellD": 1e13,
     "nwell_energy": 300,
     "nsD": 1e15,
@@ -32,9 +32,10 @@ PARAMS_FILE = "process_params.tcl"
 
 
 def multiplicative_rand(max_mult):
-    """Generate exponential distribution from 1 to max_mult.
+    """Generate exponential distribution from 1 / max_mult to max_mult.
     """
-    exp = random.uniform(0, np.log(max_mult))
+    max_mult = np.log(max_mult)
+    exp = random.uniform(-max_mult, max_mult)
     return np.exp(exp)
 
 
@@ -103,8 +104,8 @@ def test_random_sample(args):
     for i in range(100):
         params = DEFAULT_PARAMS.copy()
 
-        params["nwellD"] = 1e13 / 2 * multiplicative_rand(2 * 2)
-        params["nwell_energy"] = 300 / 1.5 * multiplicative_rand(1.5 * 1.5)
+        params["nwellD"] = 1e13 * multiplicative_rand(2 * 2)
+        params["nwell_energy"] = 300 * multiplicative_rand(1.5 * 1.5)
 
         params_list.append(params)
 
