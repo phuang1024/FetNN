@@ -1,6 +1,6 @@
-## Tool: Sentaurus Device 
-## Characteristics: Breakdown voltage
-## Dependency: Should be run after the process simulation of NMOS device
+# IdVd sim:
+# Vd -> 200.
+# Used to compute BV.
 
 
 ## Input and Output Files

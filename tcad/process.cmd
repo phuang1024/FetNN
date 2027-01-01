@@ -1,3 +1,8 @@
+# LDMOS process simulation.
+# Adapted from Synopsys's template LDMOS_Degradation.
+# Some parameters are hardcoded; Others are read from process_params.tcl
+
+
 ## ------------------------------------------------------------------------
 ## Sentaurus TCAD SolvNet Application Note Project
 ## LDMOS 2-D Process Simulation

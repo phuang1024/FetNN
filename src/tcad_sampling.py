@@ -11,6 +11,7 @@ import numpy as np
 from scipy.stats.qmc import LatinHypercube
 
 ROOT = Path(__file__).absolute().parent
+# Dir of template TCAD files.
 TCAD_DIR = ROOT / ".." / "tcad"
 
 DEFAULT_PARAMS = {
@@ -24,37 +25,6 @@ DEFAULT_PARAMS = {
     "pbD": 1e15,
 }
 PARAMS_FILE = "process_params.tcl"
-
-
-def generate_tcad(params, run_dir):
-    """Copy and run a sim with given params.
-    """
-    run_dir = Path(run_dir)
-    run_dir.mkdir(exist_ok=True, parents=True)
-    # Copy or symlink files.
-    for file in TCAD_DIR.iterdir():
-        if file.name != PARAMS_FILE:
-            (run_dir / file.name).symlink_to(file)
-
-    # Fill in params.
-    with open(TCAD_DIR / PARAMS_FILE, "r") as fp:
-        data = fp.read()
-    for name, value in params.items():
-        data = data.replace(f"@{name}@", str(value))
-    with open(run_dir / PARAMS_FILE, "w") as fp:
-        fp.write(data)
-
-
-def concurrent_run(run_dirs):
-    """Run all experiment shell scripts.
-    """
-    procs = []
-    for dir in run_dirs:
-        proc = Popen([str(dir / "run.sh")], stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
-        procs.append(proc)
-
-    for proc in procs:
-        proc.wait()
 
 
 def sample_test():
@@ -71,27 +41,57 @@ def sample_test():
     plt.show()
 
 
-def run_one(args):
-    generate_tcad(DEFAULT_PARAMS, args.out_dir)
+def generate_tcad(params, run_dir):
+    """Create new sim directory with given params.
+    """
+    run_dir = Path(run_dir)
+    run_dir.mkdir(exist_ok=True, parents=True)
+
+    # Copy or symlink files.
+    for file in TCAD_DIR.iterdir():
+        if file.name != PARAMS_FILE:
+            (run_dir / file.name).symlink_to(file)
+
+    # Fill in params.
+    with open(TCAD_DIR / PARAMS_FILE, "r") as fp:
+        data = fp.read()
+    for name, value in params.items():
+        data = data.replace(f"@{name}@", str(value))
+
+    with open(run_dir / PARAMS_FILE, "w") as fp:
+        fp.write(data)
+
+
+def concurrent_run(args, params_list):
+    """Generate and run given experiment params.
+    """
+    procs = []
+    for i, params in enumerate(params_list):
+        run_dir = args.out_dir / f"exp{i}"
+        generate_tcad(params, run_dir)
+
+        proc = Popen([str(run_dir / "run.sh")], stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
+        procs.append(proc)
+
+    for proc in procs:
+        proc.wait()
 
 
 def sweep_nwelld(args):
-    run_dirs = []
+    params_list = []
     for i in range(10):
+        # Interp nwellD.
         factor = np.interp(i, [0, 9], [0.5, 2])
         params = DEFAULT_PARAMS.copy()
         params["nwellD"] = factor * 1e13
+        params_list.append(params)
 
-        run_dir = args.out_dir / f"nwell_sweep{i}"
-        run_dirs.append(run_dir)
-        generate_tcad(params, run_dir)
-
-    concurrent_run(run_dirs)
+    concurrent_run(args, params_list)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir", type=Path)
     args = parser.parse_args()
-    
+
     sweep_nwelld(args)

@@ -1,6 +1,7 @@
-## Tool: Sentaurus Device 
-## Characteristics: IdVg
-## Dependency: Should be run after the process simulation of NMOS device
+# IdVg sim:
+# Vd -> 0.05
+# then Vg -> 6
+# Used to compute Rsp and Vth.
 
 
 ## Input and Output Files

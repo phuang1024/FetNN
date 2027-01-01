@@ -1,4 +1,4 @@
-# Parameters for random sampling. Used by process sim.
+# Parameters used by process sim.
 
 fset Lch @Lch@
 fset Lacc @Lacc@
