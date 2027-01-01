@@ -4,6 +4,7 @@ Stores each run's state on disk, so can be resumed between multiple script invoc
 
 import argparse
 import random
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from subprocess import run, DEVNULL
@@ -23,10 +24,18 @@ DEFAULT_PARAMS = {
     "tsti": 0.3,
     "psubD": 5e16,
     "nwellD": 1e13,
+    "nwell_energy": 300,
     "nsD": 1e15,
     "pbD": 1e15,
 }
 PARAMS_FILE = "process_params.tcl"
+
+
+def multiplicative_rand(max_mult):
+    """Generate exponential distribution from 1 to max_mult.
+    """
+    exp = random.uniform(0, np.log(max_mult))
+    return np.exp(exp)
 
 
 def sample_test():
@@ -72,6 +81,7 @@ def concurrent_run(args, params_list):
         generate_tcad(params, run_dir)
 
         print(f"Running {param_i}.")
+        time_start = time.time()
         res = run(
             ["bash", "run.sh"],
             stdin=DEVNULL,
@@ -80,10 +90,11 @@ def concurrent_run(args, params_list):
             cwd=run_dir,
             check=False,
         )
-        if res.returncode != 0:
-            print(f"Run {param_i} failed.")
+        status_str = "success" if res.returncode == 0 else "fail"
+        elapse = time.time() - time_start
+        print(f"Run {param_i} {status_str}, elapsed {elapse} sec.")
 
-    with ThreadPoolExecutor(max_workers=args.j) as pool:
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         list(pool.map(run_one, enumerate(params_list)))
 
 
@@ -91,8 +102,14 @@ def test_random_sample(args):
     params_list = []
     for i in range(100):
         params = DEFAULT_PARAMS.copy()
-        params["Lsti"] = random.uniform(0.5, 3.5)
-        params["tsti"] = random.uniform(0.15, 0.6)
+
+        # Constant params.
+        params["Lacc"] = 0.3
+
+        # Randoms.
+        params["nwellD"] = 1e13 / 2 * multiplicative_rand(2 * 2)
+        params["nwell_energy"] = 300 / 1.5 * multiplicative_rand(1.5 * 1.5)
+
         params_list.append(params)
 
     concurrent_run(args, params_list)

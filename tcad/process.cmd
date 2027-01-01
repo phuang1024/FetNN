@@ -116,7 +116,7 @@ init Silicon field= Boron concentration= $psubD wafer.orient=100
 
 ## NWell Implantation and Annealing
 photo mask= NWELL thickness= 5.0<um>
-implant Phosphorus energy= 300<keV> dose= $nwellD tilt= 7 rotation= 25
+implant Phosphorus energy= $nwell_energy<keV> dose= $nwellD tilt= 7 rotation= 25
 strip resist
 ## Annealing step
 temp_ramp name= ramp_nwell time= 40.0<min> temp= 700.0<C> t.final= 1100.0<C>
