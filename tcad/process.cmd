@@ -87,7 +87,7 @@ fset Xmax 5.00
 ## Mask definitions
 ## -------------------------------------------------------------
 mask name= NWELL left= [expr ($Ymax/2.00)] right= $Ymax
-mask name= POLY left= [expr $Ls + $Lb] right= [expr ($Ymax/2.0) + $Lacc + $Lhsti ] negative
+mask name= POLY left= [expr $Ls + $Lb] right= [expr ($Ymax/2.0) + $Lacc] negative
 mask name= PBODY left= 0.0 right= $Lb
 mask name= STI left= [expr $Ymax/2.00 + $Lacc] right= [expr $Ymax - $Ld] negative
 mask name= NPLUS segments= "$Lb [expr $Ls + $Lb] [expr $Ymax - $Ld] $Ymax"

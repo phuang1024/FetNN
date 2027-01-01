@@ -7,6 +7,6 @@ fset tsti @tsti@
 
 fset psubD @psubD@
 fset nwellD @nwellD@
-fset nwell_energy @nwellD@
+fset nwell_energy @nwell_energy@
 fset nsD @nsD@
 fset pbD @pbD@

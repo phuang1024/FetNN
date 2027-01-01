@@ -19,10 +19,10 @@ TCAD_DIR = ROOT / ".." / "tcad"
 
 DEFAULT_PARAMS = {
     "Lch": 1.5,
-    "Lacc": 0.2,
+    "Lacc": 0.5,#0.2,
     "Lsti": 2.5,
     "tsti": 0.3,
-    "psubD": 5e16,
+    "psubD": 1e16,#5e16,
     "nwellD": 1e13,
     "nwell_energy": 300,
     "nsD": 1e15,
@@ -103,16 +103,16 @@ def test_random_sample(args):
     for i in range(100):
         params = DEFAULT_PARAMS.copy()
 
-        # Constant params.
-        params["Lacc"] = 0.3
-
-        # Randoms.
         params["nwellD"] = 1e13 / 2 * multiplicative_rand(2 * 2)
         params["nwell_energy"] = 300 / 1.5 * multiplicative_rand(1.5 * 1.5)
 
         params_list.append(params)
 
     concurrent_run(args, params_list)
+
+
+def generate_one_sim(args):
+    generate_tcad(DEFAULT_PARAMS, args.out_dir)
 
 
 if __name__ == "__main__":
