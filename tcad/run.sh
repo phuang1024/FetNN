@@ -8,10 +8,7 @@ sprocess -n process.cmd
 sprocess -n meshing.cmd
 
 sdevice -q IdVg.cmd
-#svisual -b Plot_IdVg.tcl
-
-sdevice -q IdVd.cmd
-#svisual -b Plot_IdVd.tcl
+svisual -b Plot_IdVg.tcl
 
 sdevice -q BV.cmd
-#svisual -b Plot_BV.tcl
+svisual -b Plot_BV.tcl

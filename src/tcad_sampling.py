@@ -13,7 +13,7 @@ from scipy.stats.qmc import LatinHypercube
 ROOT = Path(__file__).absolute().parent
 TCAD_DIR = ROOT / ".." / "tcad"
 
-PARAMS = {
+DEFAULT_PARAMS = {
     "Lch": 1.5,
     "Lacc": 0.2,
     "Lsti": 2.5,
@@ -26,7 +26,7 @@ PARAMS = {
 PARAMS_FILE = "process_params.tcl"
 
 
-def run_tcad(params, run_dir):
+def generate_tcad(params, run_dir):
     """Copy and run a sim with given params.
     """
     run_dir = Path(run_dir)
@@ -36,18 +36,25 @@ def run_tcad(params, run_dir):
         if file.name != PARAMS_FILE:
             (run_dir / file.name).symlink_to(file)
 
-    # TODO fill in params.
+    # Fill in params.
     with open(TCAD_DIR / PARAMS_FILE, "r") as fp:
         data = fp.read()
-    for name, value in PARAMS.items():
+    for name, value in params.items():
         data = data.replace(f"@{name}@", str(value))
     with open(run_dir / PARAMS_FILE, "w") as fp:
         fp.write(data)
 
-    # Launch run.
-    run_sh = run_dir / "run.sh"
-    #proc = Popen([run_sh], stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
-    #return proc
+
+def concurrent_run(run_dirs):
+    """Run all experiment shell scripts.
+    """
+    procs = []
+    for dir in run_dirs:
+        proc = Popen([str(dir / "run.sh")], stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
+        procs.append(proc)
+
+    for proc in procs:
+        proc.wait()
 
 
 def sample_test():
@@ -64,9 +71,27 @@ def sample_test():
     plt.show()
 
 
-def main():
-    run_tcad(None, "test_run")
+def run_one(args):
+    generate_tcad(DEFAULT_PARAMS, args.out_dir)
+
+
+def sweep_nwelld(args):
+    run_dirs = []
+    for i in range(10):
+        factor = np.interp(i, [0, 9], [0.5, 2])
+        params = DEFAULT_PARAMS.copy()
+        params["nwellD"] = factor * 1e13
+
+        run_dir = args.out_dir / f"nwell_sweep{i}"
+        run_dirs.append(run_dir)
+        generate_tcad(params, run_dir)
+
+    concurrent_run(run_dirs)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out_dir", type=Path)
+    args = parser.parse_args()
+    
+    sweep_nwelld(args)
