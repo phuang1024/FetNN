@@ -101,7 +101,7 @@ def concurrent_run(args, params_list):
         # Delete tdr.
         if success:
             for file in run_dir.iterdir():
-                if file.suffix == "tdr":
+                if file.suffix == ".tdr":
                     file.unlink()
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -143,10 +143,9 @@ def monte_carlo_run(args):
     params_list = []
     for i in range(args.n):
         params = get_default_params()
-
-        # TODO
-        params["nwellD"] = 1e13 * log_rand(2 * 2)
-        params["nwell_energy"] = 300 * log_rand(1.5 * 1.5)
+        for key, value in PARAMS.items():
+            if value[2] is not None:
+                params[key] = log_rand(value[2], value[3])
 
         params_list.append(params)
 

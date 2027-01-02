@@ -19,8 +19,15 @@ def read_process_params(dir):
 def read_perf_metrics(dir):
     values = []
     for name in ("Ron", "BV", "Vth"):
-        v = float((dir / f"{name}.txt").read_text())
+        file = dir / f"{name}.txt"
+        if file.exists():
+            v = float(file.read_text())
+        else:
+            v = ""
+            print(f"{dir}: Missing {name}.txt")
+
         values.append(v)
+
     return values
 
 
